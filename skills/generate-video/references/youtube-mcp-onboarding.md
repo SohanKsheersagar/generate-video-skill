@@ -42,10 +42,14 @@ Walk the user through these steps:
 2. Sign in to Google, choose the YouTube channel they want to upload to, and grant access.
    *(If Google shows an "unverified app / Testing" block, the operator of that deployment must add the user's Google account under Google Auth Platform → Audience → Test users.)*
 3. On the setup page, confirm the connected channel name and click **Copy configuration** (which includes their personal `Authorization: Bearer <token>` header).
-4. Add the `youtube-uploader` entry to their agent's MCP config:
-   - **Antigravity:** `~/.gemini/config/mcp_config.json` (or **Customizations → Installed → MCP Servers → Copy Config File Path**)
+4. Ask the user to paste the copied configuration JSON (or just the personal bearer token), then **you (the agent/CLI) merge `youtube-uploader` directly into their MCP config file**—preserving any existing `mcpServers` entries instead of overwriting:
+   - **Antigravity:** `~/.gemini/config/mcp_config.json` (or the path from **Customizations → Installed → MCP Servers → Copy Config File Path**)
    - **Cursor:** `~/.cursor/mcp.json`
-   - **Claude Code / Codex / other MCP clients:** add the Streamable HTTP server with URL `https://framebrief-youtube-mcp.vercel.app/mcp` and the copied `Authorization` header:
+   - **Claude Code:** `~/.claude.json` (or project `.mcp.json` / `claude mcp add`)
+   - **Gemini CLI:** `~/.gemini/settings.json`
+   - **Codex:** `~/.codex/config.toml` (under `[mcp_servers.youtube-uploader]` with `url = "https://framebrief-youtube-mcp.vercel.app/mcp"` and `http_headers = { Authorization = "Bearer YOUR_PERSONAL_MCP_TOKEN" }`)
+
+   JSON format for JSON-based clients (`mcp_config.json` / `mcp.json` / `settings.json`):
 
    ```json
    {
@@ -60,8 +64,11 @@ Walk the user through these steps:
    }
    ```
 
-5. Refresh or restart the MCP connection (or start a new chat), then run `youtube_connection_status` to verify their channel appears.
-6. **Keep tokens private:** Never commit `mcp_config.json` or paste bearer tokens into Git.
+   **Safety rules for the agent:**
+   - Always read the target config file first and merge `youtube-uploader` into `mcpServers` without deleting other servers.
+   - Ask the user for permission before writing outside the current workspace (e.g. `~/.gemini/config/mcp_config.json` or `~/.cursor/mcp.json`).
+   - Never log, echo back, or commit the bearer token into Git.
+5. Ask the user to refresh or restart MCP servers (or start a new chat), then run `youtube_connection_status` to confirm their channel appears.
 
 > **Hosted vs. Local upload differences:**
 > - **Hosted MCP** uses a private cloud inbox: after rendering `videos/<slug>/<slug>.mp4`, the user stages that MP4 (up to 100 MB) on https://framebrief-youtube-mcp.vercel.app/connect (**Stage video**), and the agent selects it by `fileName` via `youtube_list_inbox` → `youtube_preview_upload` → `youtube_upload_video`. (Thumbnails and `.srt` captions can then be uploaded in YouTube Studio, or scheduled via `publishAt` if supported by that server.)
@@ -80,12 +87,12 @@ If the user is running this repository locally with their own Google Cloud OAuth
 
 `generate-video` already bundles the complete workflows in `references/` (`research-workflow.md`, `explainroo-workflow.md`, and `yt-seo-workflow.md`), so it **works out of the box** with no extra skills required.
 
-During onboarding, check whether the standalone skills exist locally (`~/.agents/skills/research/SKILL.md`, `~/.agents/skills/yt-seo/SKILL.md`, or the `explainroo` plugin/skill). If any are missing and the user also wants those standalone slash commands (`/research`, `/yt-seo`, `/explainroo`) available outside `/generate-video`, offer to install them:
+During onboarding, check whether the standalone skills exist locally (`~/.agents/skills/research/SKILL.md`, `~/.agents/skills/yt-seo/SKILL.md`, or the `explainroo` plugin/skill). If any are missing and the user also wants those standalone slash commands (`/research`, `/yt-seo`, `/explainroo`) available across all coding agents, offer to install them directly with `-g --all`:
 
 ```sh
-npx skills add mattpocock/skills@research -g -y
-npx skills add jakeschincariol/youtube-agent-skill@yt-seo -g -y
-npx skills add vincentsch/explainroo -g -y
+npx skills add mattpocock/skills@research -g --all
+npx skills add jakeschincariol/youtube-agent-skill@yt-seo -g --all
+npx skills add vincentsch/explainroo -g --all
 ```
 
 *(For Explainroo, `npx --yes explainroo` and `npx --yes explainroo docs` also work directly from npm without installing a separate skill.)*

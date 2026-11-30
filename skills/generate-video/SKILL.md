@@ -32,19 +32,22 @@ required tools / the YouTube MCP are missing:
 1. Follow [youtube-mcp-onboarding.md](./references/youtube-mcp-onboarding.md) to:
    - Verify Node.js (`>= 20.11`), `ffmpeg`, Chrome/Chromium, and run
      `npx --yes explainroo doctor --fetch` if Explainroo models are not yet cached.
+   - Check whether standalone skills (`research`, `yt-seo`, `explainroo`) exist;
+     if missing and the user wants them standalone, run `npx skills add <pkg> -g --all`
+     for them (otherwise the bundled `references/*.md` files cover everything).
    - Check `~/.agents/youtube/voice.md` (use it if present; offer to create it
      if missing).
    - Call `youtube_connection_status` if the `youtube-uploader` MCP is present.
-   - If the `youtube-uploader` MCP is **not configured** or **not connected**,
-     guide the user to connect **their own** YouTube channel:
-     - **Hosted MCP (recommended for friends / new setups):**
-       https://framebrief-youtube-mcp.vercel.app/connect
-       (Docs: https://github.com/SohanKsheersagar/youtube-uploader-mcp#use-the-hosted-service)
-     - **Local stdio MCP (in this repo):** `npm run youtube:authorize` (or `-- --web`)
-       and register `youtube-mcp/server.mjs` in their MCP config.
-     Wait for them to finish connecting and refresh their MCP connection before
-     attempting YouTube uploads (you can still generate and package `videos/<slug>/`
-     locally in the meantime).
+   - If the `youtube-uploader` MCP is **not configured** or **not connected**:
+     - Direct the user to sign in with their own YouTube channel at
+       https://framebrief-youtube-mcp.vercel.app/connect and paste the copied
+       configuration or bearer token (or authorize local `youtube-mcp/server.mjs`
+       with `npm run youtube:authorize`).
+     - **Write/merge the `youtube-uploader` entry directly into the user's active
+       agent MCP config file** (preserving all existing servers; never commit or
+       echo tokens), then ask the user to refresh/restart MCP servers and verify
+       with `youtube_connection_status`.
+     You can still generate and package `videos/<slug>/` locally in the meantime.
 
 ---
 
