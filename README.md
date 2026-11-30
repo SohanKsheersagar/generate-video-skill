@@ -14,14 +14,14 @@ A self-contained, agent-agnostic skill (`/generate-video`) for creating, packagi
 
 ## Install into your coding agent
 
-Because this repository is **private**, authenticate Git/GitHub on your machine (`gh auth login` or SSH/HTTPS credentials) first, then install via the Skills CLI:
+Install globally across coding agents (Antigravity, Codex, Claude Code, Cursor, Gemini CLI, etc.) using the Skills CLI:
 
 ```sh
-npx skills add https://github.com/SohanKsheersagar/generate-video-skill.git -g -y
+npx skills add SohanKsheersagar/generate-video-skill -g -y
 ```
 
 Or clone manually and copy `skills/generate-video/` into your agent's global or project skills folder:
-- **Global (Antigravity / Codex / Claude Code / multi-agent):** `~/.agents/skills/generate-video/`
+- **Global:** `~/.agents/skills/generate-video/`
 - **Project-specific:** `<your-project>/.agents/skills/generate-video/`
 
 ## First-time user setup
