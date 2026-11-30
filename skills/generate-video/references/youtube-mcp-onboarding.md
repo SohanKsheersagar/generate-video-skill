@@ -76,10 +76,16 @@ If the user is running this repository locally with their own Google Cloud OAuth
    - Web app client (add `http://127.0.0.1:42813/` to Authorized redirect URIs): `npm run youtube:authorize -- --web`
 3. Register `youtube-mcp/server.mjs` (using absolute paths for `node` and `youtube-mcp/server.mjs`) in their MCP config and restart the MCP connection.
 
-## 4. Optional Standalone Skills
+## 4. Check & Offer Optional Standalone Skills
 
-If the user wants standalone `/research`, `/yt-seo`, or `/explainroo` commands outside `/generate-video`, they can install them globally (or rely on the bundled guides inside this skill's `references/` folder):
+`generate-video` already bundles the complete workflows in `references/` (`research-workflow.md`, `explainroo-workflow.md`, and `yt-seo-workflow.md`), so it **works out of the box** with no extra skills required.
+
+During onboarding, check whether the standalone skills exist locally (`~/.agents/skills/research/SKILL.md`, `~/.agents/skills/yt-seo/SKILL.md`, or the `explainroo` plugin/skill). If any are missing and the user also wants those standalone slash commands (`/research`, `/yt-seo`, `/explainroo`) available outside `/generate-video`, offer to install them:
 
 ```sh
 npx skills add mattpocock/skills@research -g -y
+npx skills add jakeschincariol/youtube-agent-skill@yt-seo -g -y
+npx skills add vincentsch/explainroo -g -y
 ```
+
+*(For Explainroo, `npx --yes explainroo` and `npx --yes explainroo docs` also work directly from npm without installing a separate skill.)*
